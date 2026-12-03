@@ -408,7 +408,8 @@ export class MapController {
       if (v.pitch > 0 || brg === heading) {
         const z = cam.zoom ?? this.map.getZoom(), h = this.map.getContainer().clientHeight || 700;
         const mpp = (78271.517 * Math.cos((pos[1] * Math.PI) / 180)) / 2 ** z;
-        const ahead = h * 0.12 * mpp, r = (brg * Math.PI) / 180; // arrow ~70% down the free map area, above the bottom panel
+        const up = this.rotationLocked ? 0 : brg; // screen-up direction (north-up when the map can't rotate)
+        const ahead = h * 0.12 * mpp, r = (up * Math.PI) / 180; // arrow ~70% down the free map area, above the bottom panel
         centre = [pos[0] + (ahead * Math.sin(r)) / (111320 * Math.cos((pos[1] * Math.PI) / 180)), pos[1] + (ahead * Math.cos(r)) / 110540];
       }
       if (sim || far) { this.lastCam = now; this.map.jumpTo({ center: centre, bearing: brg, ...cam }); }

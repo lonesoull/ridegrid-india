@@ -10,12 +10,14 @@ export interface Fix { p: LngLat; acc: number }
 /** Current position + its accuracy in metres (laptops often report a rough Wi-Fi / IP location). */
 export function myFix(): Promise<Fix> {
   // the always-on location is instant; ask the GPS only when there is none yet
-  if (live.fix && Date.now() - live.fix.at < 30000) return Promise.resolve({ p: live.fix.p, acc: live.fix.acc });
+  // the always-on location is instant; standing still, phones send few new fixes, so up to 10 min old is fine
+  if (live.fix && Date.now() - live.fix.at < 600000) return Promise.resolve({ p: live.fix.p, acc: live.fix.acc });
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error('GPS is not available on this device.'));
     navigator.geolocation.getCurrentPosition(
       (p) => res({ p: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy }),
-      (e) => rej(new Error(e.code === 1 ? 'Location permission denied — allow location for this site in the browser.' : `Could not get your location: ${e.message}`)),
+      (e) => (live.fix && e.code !== 1 ? res({ p: live.fix.p, acc: live.fix.acc }) // GPS slow: last known position
+        : rej(new Error(e.code === 1 ? 'Location permission denied — allow location for RideGrid in the phone settings.' : `Could not get your location: ${e.message}`))),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
     );
   });

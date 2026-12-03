@@ -75,7 +75,14 @@ export function SearchTop({ onSettings }: { onSettings: () => void }) {
   }, [place]);
   // with Google on: Google's own search box (exactly Google Maps' suggestions); our box only without Google / signal
   const [googleBox, setGoogleBox] = useState(googleReady());
-  useEffect(() => { const f = () => setGoogleBox(googleReady() && !searchStatus.googleError); window.addEventListener('online', f); window.addEventListener('offline', f); return () => { window.removeEventListener('online', f); window.removeEventListener('offline', f); }; }, []);
+  useEffect(() => {
+    const f = () => setGoogleBox(googleReady() && !searchStatus.googleError);
+    // a new / changed Google key: try Google's box again straight away (no restart needed)
+    let key = google.settings.key;
+    const g = () => { if (google.settings.key !== key) { key = google.settings.key; searchStatus.googleError = ''; } f(); };
+    window.addEventListener('online', f); window.addEventListener('offline', f); google.listeners.add(g);
+    return () => { window.removeEventListener('online', f); window.removeEventListener('offline', f); google.listeners.delete(g); };
+  }, []);
   const [source, setSource] = useState<'google' | 'offline' | 'osm' | ''>('');
   const ctl = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
