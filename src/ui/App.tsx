@@ -1,4 +1,5 @@
 import { isTyping } from './typing';
+import { net } from '../core/net';
 import { useBack, startBackHandling, setNavActive } from './back';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EditStops } from './EditStops';
@@ -117,6 +118,8 @@ export function App() {
       ui.set({ tapMode: mode.current === 'daily' ? 'off' : 'append' });
       await applyBase(mapCtl!);
       baseNight = ui.get().night;
+      // say why the map changed (only on real switches, not at start)
+      net.listeners.add((on) => toast(on ? 'Back online — Google map' : 'No internet — using offline maps', on ? 'info' : 'error'));
       window.addEventListener('online', () => mapCtl && applyBase(mapCtl));
       window.addEventListener('offline', () => mapCtl && applyBase(mapCtl));
       void access.load();
