@@ -148,13 +148,14 @@ export function installRouteStyle(ctl: import('../map/MapController').MapControl
   const apply = (m: import('maplibre-gl').Map) => {
     const d = daily();
     const k = d ? extras.s.routeWidth : 1;
-    if (m.getLayer('rg-route-line')) { m.setPaintProperty('rg-route-line', 'line-color', d ? extras.s.routeColor : '#1e90ff'); m.setPaintProperty('rg-route-line', 'line-width', roadWidth(7, 3, k)); }
-    if (m.getLayer('rg-route-casing')) m.setPaintProperty('rg-route-casing', 'line-width', roadWidth(10, 5, k));
+    if (m.getLayer('rg-route-line')) { m.setPaintProperty('rg-route-line', 'line-color', d ? extras.s.routeColor : '#1e90ff'); m.setPaintProperty('rg-route-line', 'line-width', roadWidth(7, 5.5, k)); }
+    if (m.getLayer('rg-route-casing')) m.setPaintProperty('rg-route-casing', 'line-width', roadWidth(10, 8, k));
     // the way to your first stop: same solid blue as the route while riding (Google style); Expedition keeps its dashed orange detour line
+    if (m.getLayer('rg-approach-casing')) m.setPaintProperty('rg-approach-casing', 'line-width', d ? roadWidth(10, 8, k) : ['interpolate', ['linear'], ['zoom'], 6, 2.5, 14, 6.5]);
     if (m.getLayer('rg-approach')) {
       m.setPaintProperty('rg-approach', 'line-color', d ? extras.s.routeColor : '#f97316');
       m.setPaintProperty('rg-approach', 'line-dasharray', d ? undefined : [1.5, 1]);
-      m.setPaintProperty('rg-approach', 'line-width', d ? roadWidth(7, 3, k) : ['interpolate', ['linear'], ['zoom'], 6, 1.6, 14, 4.5]);
+      m.setPaintProperty('rg-approach', 'line-width', d ? roadWidth(7, 5.5, k) : ['interpolate', ['linear'], ['zoom'], 6, 1.6, 14, 4.5]);
     }
     const data = { type: 'FeatureCollection' as const, features: d && extras.s.showAvoided ? dailyNav.s.avoided.map((a) => ({ type: 'Feature' as const, properties: { name: a.name }, geometry: { type: 'LineString' as const, coordinates: a.coords } })) : [] };
     const src = m.getSource('d-avoided') as import('maplibre-gl').GeoJSONSource | undefined;

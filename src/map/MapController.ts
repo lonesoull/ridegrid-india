@@ -22,7 +22,8 @@ export const STYLES = {
 export function roadWidth(metres: number, minPx: number, k = 1): any {
   const px20 = (metres * 2 ** 20) / 73550; // 512-px tiles at ~20° latitude
   const zMin = Math.log2((minPx * 73550) / metres);
-  return ['interpolate', ['exponential', 2], ['zoom'], 4, minPx * 0.5 * k, Math.max(5, zMin), minPx * k, 20, px20 * k];
+  // flat at minPx until the road itself gets wider, then grows with the road (×2 per zoom level, like metres)
+  return ['interpolate', ['exponential', 2], ['zoom'], 4, minPx * k, Math.max(5, zMin), minPx * k, 20, px20 * k];
 }
 const ROUTE = 'rg-route', STOPS = 'rg-stops', DRAG = 'rg-drag', SEL = 'rg-sel', ME = 'rg-me', TRACK = 'rg-track', PUCK = 'rg-puck', NEXT = 'rg-next', APPROACH = 'rg-approach', ISSUES = 'rg-issues', PLACES = 'rg-places', PEERS = 'rg-peers', PEERTRK = 'rg-peer-tracks', BANNED = 'rg-banned', RIDDEN = 'rg-ridden';
 export const ROLE_COLOR: Record<string, string> = { primary: '#f97316', secondary: '#14b8a6', laptop: '#64748b' };
@@ -198,10 +199,10 @@ export class MapController {
 
     m.addLayer({ id: 'rg-route-casing', type: 'line', source: ROUTE, filter: ['==', ['get', 'st'], 'ok'],
       layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': night ? '#001a33' : '#ffffff', 'line-width': roadWidth(10, 5) } });
+      paint: { 'line-color': night ? '#001a33' : '#ffffff', 'line-width': roadWidth(10, 8) } });
     m.addLayer({ id: 'rg-route-line', type: 'line', source: ROUTE, filter: ['==', ['get', 'st'], 'ok'],
       layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#1e90ff', 'line-width': roadWidth(7, 3) } });
+      paint: { 'line-color': '#1e90ff', 'line-width': roadWidth(7, 5.5) } });
     m.addLayer({ id: 'rg-route-pending', type: 'line', source: ROUTE, filter: ['!=', ['get', 'st'], 'ok'],
       paint: {
         'line-color': ['match', ['get', 'st'], 'error', '#ef4444', night ? '#94a3b8' : '#64748b'],
@@ -252,13 +253,13 @@ export class MapController {
     // Google's other route choices: grey lines under the chosen (blue) one, each with its time
     m.addSource('rg-alts', { type: 'geojson', data: this.altFc ?? empty() });
     m.addLayer({ id: 'rg-alt-casing', type: 'line', source: 'rg-alts', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#4f7fd6', 'line-width': roadWidth(10, 5) } }, 'rg-approach-casing');
+      paint: { 'line-color': '#4f7fd6', 'line-width': roadWidth(10, 8) } }, 'rg-approach-casing');
     m.addLayer({ id: 'rg-alt-line', type: 'line', source: 'rg-alts', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#aecbfa', 'line-width': roadWidth(7, 3) } }, 'rg-approach-casing');
+      paint: { 'line-color': '#aecbfa', 'line-width': roadWidth(7, 5.5) } }, 'rg-approach-casing');
     // the time bubble on each other route ("+4 min"), like Google Maps
     m.addLayer({ id: 'rg-alt-label', type: 'symbol', source: 'rg-alts', filter: ['==', ['geometry-type'], 'Point'],
-      layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 14, 'text-allow-overlap': true },
-      paint: { 'text-color': '#174ea6', 'text-halo-color': '#ffffff', 'text-halo-width': 4 } });
+      layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 16, 'text-allow-overlap': true },
+      paint: { 'text-color': '#174ea6', 'text-halo-color': '#ffffff', 'text-halo-width': 5 } });
     m.on('click', 'rg-alt-line', (e) => { const i = e.features?.[0]?.properties?.i; if (typeof i === 'number') this.onAltPick?.(i); });
     m.addSource(PLACES, { type: 'geojson', data: this.placesFc ?? empty() });
     m.addLayer({ id: 'rg-places', type: 'circle', source: PLACES,
