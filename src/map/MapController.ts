@@ -252,12 +252,13 @@ export class MapController {
     // Google's other route choices: grey lines under the chosen (blue) one, each with its time
     m.addSource('rg-alts', { type: 'geojson', data: this.altFc ?? empty() });
     m.addLayer({ id: 'rg-alt-casing', type: 'line', source: 'rg-alts', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#ffffff', 'line-width': roadWidth(10, 5) } }, 'rg-approach-casing');
+      paint: { 'line-color': '#4f7fd6', 'line-width': roadWidth(10, 5) } }, 'rg-approach-casing');
     m.addLayer({ id: 'rg-alt-line', type: 'line', source: 'rg-alts', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#9aa0a6', 'line-width': roadWidth(7, 3) } }, 'rg-approach-casing');
+      paint: { 'line-color': '#aecbfa', 'line-width': roadWidth(7, 3) } }, 'rg-approach-casing');
+    // the time bubble on each other route ("+4 min"), like Google Maps
     m.addLayer({ id: 'rg-alt-label', type: 'symbol', source: 'rg-alts', filter: ['==', ['geometry-type'], 'Point'],
-      layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'text-allow-overlap': true },
-      paint: { 'text-color': '#3c4043', 'text-halo-color': '#ffffff', 'text-halo-width': 3 } });
+      layout: { 'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 14, 'text-allow-overlap': true },
+      paint: { 'text-color': '#174ea6', 'text-halo-color': '#ffffff', 'text-halo-width': 4 } });
     m.on('click', 'rg-alt-line', (e) => { const i = e.features?.[0]?.properties?.i; if (typeof i === 'number') this.onAltPick?.(i); });
     m.addSource(PLACES, { type: 'geojson', data: this.placesFc ?? empty() });
     m.addLayer({ id: 'rg-places', type: 'circle', source: PLACES,

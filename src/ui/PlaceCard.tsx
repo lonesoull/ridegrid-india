@@ -74,7 +74,13 @@ export function PlaceCard() {
     const all = d.choices ?? [d];
     const pick = all[k] ?? all[0];
     setDir({ ...pick, choices: all });
-    mapCtl?.setApproach(pick.coords, k === 0 && !dir);
+    mapCtl?.setApproach(pick.coords, false);
+    // first time: zoom so every route choice is on screen, above the card
+    if (k === 0 && !dir && mapCtl) {
+      const pts = all.flatMap((c) => c.coords);
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+      mapCtl.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 130, bottom: 380, left: 50, right: 70 }, maxZoom: 16, duration: 700 });
+    }
     mapCtl?.setAlternatives(all.map((c, i) => ({ c, i })).filter((x) => x.i !== k).map(({ c, i }) => ({ i, coords: c.coords, label: altLabel(c, pick) })));
     if (mapCtl) mapCtl.onAltPick = (i) => choose({ ...pick, choices: all }, i);
   };
