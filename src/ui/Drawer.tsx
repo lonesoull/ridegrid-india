@@ -16,6 +16,7 @@ import { download, exportAs, safeName } from '../io/exporters';
 import { ui, useUI, toast, act, type UIState } from './state';
 import { Icon } from './Icon';
 import { useBack } from './back';
+import { ThemePicker } from './theme';
 import { useAsync, useEngine, useRouterStatus } from './hooks';
 import { mapCtl } from './App';
 import { StressRouteButton } from './StressRouteButton';
@@ -46,6 +47,7 @@ function rows(daily: boolean): { title?: string; rows: Row[] }[] {
       { id: 'google', icon: 'gmaps', title: 'Google Maps', sub: 'Key, Map ID, monthly usage' },
       { id: 'team', icon: 'users', title: 'Team', sub: 'Linked devices, SOS, send route' },
       { id: 'files', icon: 'folder', title: 'Import, export & backup', sub: 'GPX / KML / CSV, full backup' },
+      { id: 'access', icon: 'sun', title: 'Display', sub: 'Light / dark theme' },
       { id: 'advanced', icon: 'sliders', title: 'Advanced', sub: 'Road snapping engine, offline routing, storage' },
     ] },
   ];
@@ -63,7 +65,7 @@ function rows(daily: boolean): { title?: string; rows: Row[] }[] {
       { id: 'riding', icon: 'bike', title: 'Bike & devices', sub: 'Bikes, sensors, OBD, handlebar buttons, riding extras' },
       { id: 'team', icon: 'users', title: 'Team & sharing', sub: 'Linked devices, SOS, live location link' },
       { id: 'backup', icon: 'cloud', title: 'Backup & files', sub: 'Google Drive, import, export' },
-      { id: 'access', icon: 'eye', title: 'Accessibility', sub: 'Text size, contrast, vibration' },
+      { id: 'access', icon: 'sun', title: 'Display & accessibility', sub: 'Light / dark theme, text size, contrast' },
       { id: 'osm', icon: 'flag', title: 'Improve the map', sub: 'Report or edit on OpenStreetMap' },
       { id: 'advanced', icon: 'sliders', title: 'Advanced', sub: 'Routing engines, offline routing, storage' },
       { id: 'help', icon: 'info', title: 'Help', sub: 'Setup steps, about' },
@@ -125,7 +127,8 @@ export function Drawer() {
           {open && page === 'backup' && <div className="stack"><DailyControl part="backup" /><FilesTab /></div>}
           {open && page === 'google' && <ToolsTab part="google" />}
           {open && page === 'advanced' && <ToolsTab part="advanced" />}
-          {open && (page === 'riding' || page === 'access' || page === 'osm' || page === 'help') && <div className="stack"><DailyControl part={page} />{page === 'help' && <About />}</div>}
+          {open && page === 'access' && <div className="stack"><ThemePicker />{daily && <DailyControl part="access" />}</div>}
+          {open && (page === 'riding' || page === 'osm' || page === 'help') && <div className="stack"><DailyControl part={page} />{page === 'help' && <About />}</div>}
         </div>
       </aside>
     </>

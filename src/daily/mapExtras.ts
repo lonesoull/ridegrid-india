@@ -12,6 +12,7 @@ import { sunTimes } from './sun';
 import type { LngLat } from '../core/geo';
 import { placeAt, googleReady, addressAt } from './gfeatures';
 import { placeName } from '../nav/logbook';
+import { theme, setSunCheck } from '../ui/theme';
 
 /**
  * Daily map extras (OsmAnd): tap any place for its card, automatic day/night, north-up / compass
@@ -63,13 +64,14 @@ export function startMapExtras(ctl: MapController) {
 
   // ---- automatic day / night by sunrise & sunset
   const dayNight = () => {
-    if (!daily() || !dailyMap.settings.autoDayNight) return;
+    if (theme.pref !== 'sun') return;
     const c = nav.pos ?? [m.getCenter().lng, m.getCenter().lat];
     const s = sunTimes(new Date(), c[1], c[0]);
     if (!s.riseAt || !s.setAt) return;
     const night = Date.now() < s.riseAt.getTime() || Date.now() > s.setAt.getTime();
     if (ui.get().night !== night) ui.set({ night });
   };
+  setSunCheck(dayNight);
   setInterval(dayNight, 60000); setTimeout(dayNight, 3000);
   dailyMap.listeners.add(dayNight);
 

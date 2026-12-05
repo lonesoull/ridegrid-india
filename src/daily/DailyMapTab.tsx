@@ -65,7 +65,7 @@ export function DailyMapTab() {
             <option value="low">Less (cleaner, faster on old phones)</option><option value="normal">Normal</option><option value="high">More (small roads and places earlier)</option>
           </select>
         </label>
-        <label className="check"><input type="checkbox" checked={s.autoDayNight} onChange={(e) => set({ autoDayNight: e.target.checked })} /><span>Night mode automatically after sunset, day mode after sunrise</span></label>
+        <p className="hint">Light / dark / sunset theme: Settings → Display &amp; accessibility.</p>
         <label className="field">Map orientation while riding
           <select value={s.orientation} onChange={(e) => set({ orientation: e.target.value as DailyMapSettings['orientation'] })}>
             <option value="heading">Direction of travel</option><option value="north">North up</option><option value="compass">Compass (when standing still)</option>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBack } from '../ui/back';
+import { theme } from '../ui/theme';
 import { getSetting, putSetting } from '../core/db';
 import { nav } from '../nav/navigator';
 import { mapCtl } from '../ui/App';
@@ -57,7 +58,7 @@ export function QuickActions() {
       case 'audio': return toggleAudio();
       case 'rec': return act(null, () => (recorder.on ? recorder.stop() : recorder.start())).then(() => toast(recorder.on ? 'Recording track' : 'Track saved in Tracks'));
       case 'voice': return act(null, () => nav.setSettings({ voice: !nav.settings.voice })).then(() => toast(nav.settings.voice ? 'Voice on' : 'Voice off'));
-      case 'night': ui.set({ night: !ui.get().night }); return;
+      case 'night': theme.set(ui.get().night ? 'light' : 'dark'); return;
       case 'style': { const order = ['day', 'touring', 'topo', 'offroad', 'night'] as const; const i = order.indexOf(dailyMap.settings.style as any); return act(null, async () => { await dailyMap.save({ style: order[(i + 1) % order.length] }); if (mapCtl) await applyBase(mapCtl, true); }); }
       case 'hideplaces': quick.hidePlaces = !quick.hidePlaces; markers.emit(); return;
       case 'search': (document.querySelector('.search input') as HTMLInputElement | null)?.focus(); return;

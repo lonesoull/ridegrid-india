@@ -1,4 +1,5 @@
 import { isTyping } from './typing';
+import { theme } from './theme';
 import { net } from '../core/net';
 import { useBack, startBackHandling, setNavActive } from './back';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -78,6 +79,8 @@ export function App() {
       await nav.loadSettings();
       await google.load();
       await dailyMap.load();
+      // old "night after sunset" setting → the new theme choice
+      try { if (dailyMap.settings.autoDayNight && !localStorage.getItem('ridegrid.theme')) theme.set('sun'); } catch { /* ignore */ }
       await dailyNav.load();
       await Promise.all([widgets.load(), markers.load(), recorder.load(), bikes.load()]);
       void offlineMaps.boot();
@@ -116,6 +119,7 @@ export function App() {
       await bootTrips();
       document.documentElement.dataset.mode = mode.current;
       ui.set({ tapMode: mode.current === 'daily' ? 'off' : 'append' });
+      theme.apply();
       await applyBase(mapCtl!);
       baseNight = ui.get().night;
       // say why the map changed (only on real switches, not at start)
@@ -312,7 +316,7 @@ function LayersSheet({ onClose }: { onClose: () => void }) {
           {gOn && <button className={`tile ${g.traffic ? 'on' : ''}`} onClick={() => { onClose(); void act(null, async () => { await google.save({ traffic: !g.traffic }); if (mapCtl) await applyBase(mapCtl, true); tick((x) => x + 1); }); }}><span className="tile-ico"><Icon name="traffic" /></span>Traffic</button>}
           {daily && gOn && <button className={`tile ${d.gTransit ? 'on' : ''}`} onClick={() => setD({ gTransit: !d.gTransit })}><span className="tile-ico"><Icon name="route" /></span>Transit</button>}
           {daily && <button className={`tile ${d.trails ? 'on' : ''}`} onClick={() => setD({ trails: !d.trails })}><span className="tile-ico"><Icon name="flag" /></span>Trails</button>}
-          <button className={`tile ${night ? 'on' : ''}`} onClick={() => { ui.set({ night: !night }); onClose(); }}><span className="tile-ico"><Icon name="moon" /></span>Night</button>
+          <button className={`tile ${night ? 'on' : ''}`} onClick={() => { theme.set(night ? 'light' : 'dark'); onClose(); }}><span className="tile-ico"><Icon name="moon" /></span>Night</button>
         </div>
         {!gOn && <p className="bs-note">Add your Google key in Settings → Google Maps for Google's map, satellite and live traffic.</p>}
         {daily && <button className="textbtn" onClick={() => { onClose(); ui.set({ drawer: true, tab: 'map' }); }}>More map options</button>}
