@@ -2,6 +2,7 @@ import { isTyping } from './typing';
 import { theme } from './theme';
 import { net } from '../core/net';
 import { useBack, startBackHandling, setNavActive } from './back';
+import { fold } from './fold';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EditStops } from './EditStops';
 import { locateMe } from './locate';
@@ -248,7 +249,10 @@ function Controls() {
   const daily = mode.current === 'daily';
   const place = useUI((s) => s.place);
   useNav();
-  const [more, setMore] = useState(false);
+  const [, foldTick] = useState(0);
+  useEffect(() => { const f = () => foldTick((x) => x + 1); fold.listeners.add(f); return () => { fold.listeners.delete(f); }; }, []);
+  const more = fold.open, setMore = (v: boolean) => fold.set(v);
+  useEffect(() => () => fold.set(false), []);
   const [layers, setLayers] = useState(false);
   useBack(more, () => setMore(false));
   useBack(layers, () => setLayers(false));
@@ -271,11 +275,11 @@ function Controls() {
       {!place && nav.mode === 'off' && <div className="fabs-bottom">
         {more && (
           <div className="fab-more">
-            {daily && <button className={`fab tap-${tapMode}`} aria-label={TAP_LABEL(tapMode)} onClick={() => { tap(); setMore(false); }}><Icon name={TAP_ICON[tapMode]} /></button>}
-            {daily && <button className="fab" aria-label="Undo" disabled={!engine.canUndo} onClick={() => { void act(null, () => engine.undo()); setMore(false); }}><Icon name="undo" /></button>}
-            <button className="fab" aria-label="Redo" disabled={!engine.canRedo} onClick={() => { void act(null, () => engine.redo()); setMore(false); }}><Icon name="redo" /></button>
-            <button className="fab" aria-label="Show whole route" onClick={() => { mapCtl?.fitRoute(); setMore(false); }}><Icon name="fit" /></button>
-            <button className="fab" aria-label="3D tilt" onClick={() => { mapCtl?.tilt(); setMore(false); }}><Icon name="tilt" /></button>
+            {!daily && <button className="fab" aria-label="Redo" disabled={!engine.canRedo} onClick={() => { void act(null, () => engine.redo()); setMore(false); }}><Icon name="redo" /></button>}
+            {daily && engine.canUndo && <button className="fab" aria-label="Undo" onClick={() => { void act(null, () => engine.undo()); setMore(false); }}><Icon name="undo" /></button>}
+            {daily && engine.canRedo && <button className="fab" aria-label="Redo" onClick={() => { void act(null, () => engine.redo()); setMore(false); }}><Icon name="redo" /></button>}
+            {(!daily || engine.stops.length >= 2) && <button className="fab" aria-label="Show whole route" onClick={() => { mapCtl?.fitRoute(); setMore(false); }}><Icon name={daily ? 'route' : 'fit'} /></button>}
+            <button className="fab" aria-label="3D tilt" onClick={() => { mapCtl?.tilt(); setMore(false); }}>{daily ? <b className="fab-txt">3D</b> : <Icon name="tilt" />}</button>
           </div>
         )}
         <button className="fab small" aria-label={more ? 'Fewer buttons' : 'More buttons'} aria-expanded={more} onClick={() => setMore(!more)}><Icon name={more ? 'chevdown' : 'chevup'} size={20} /></button>

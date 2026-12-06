@@ -54,6 +54,7 @@ textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: va
 .fab.loc-follow, .fab.loc-compass { color: var(--accent); }
 .fabs-top { position: absolute; z-index: 5; right: calc(var(--s3) + env(safe-area-inset-right)); top: calc(116px + env(safe-area-inset-top)); display: grid; gap: var(--s3); }
 .fabs-bottom { position: absolute; z-index: 5; right: calc(var(--s3) + env(safe-area-inset-right)); bottom: calc(var(--s6) + env(safe-area-inset-bottom)); display: grid; gap: var(--s3); justify-items: end; }
+.fab-txt { font: 700 15px/1 Roboto, system-ui, sans-serif; letter-spacing: .5px; color: inherit; }
 .fab-more { display: grid; gap: var(--s3); animation: rise .15s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .bottomsheet { position: fixed; z-index: 12; left: 0; right: 0; bottom: 0; max-width: 600px; margin: 0 auto; background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0;
@@ -529,6 +530,13 @@ section p { margin: 0; }
 .gpin.start { background: #188038; } .gpin.end { background: #d93025; }
 .gpin.sel { outline: 3px solid #f9ab00; outline-offset: 1px; transform: translateY(50%) scale(1.15); }
 .gpin.cluster { min-width: 34px; height: 34px; border-radius: 17px; background: rgba(26,115,232,.92); font-size: 12px; }
+/* my location on Google: blue dot with white ring + soft direction beam, always above labels */
+.gme { position: relative; width: 24px; height: 24px; transform: translateY(50%); pointer-events: none; }
+.gme-dot { position: absolute; inset: 0; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+.gme-beam { position: absolute; left: -24px; top: -60px; width: 72px; height: 72px; transform-origin: 36px 72px;
+  background: radial-gradient(circle at 50% 100%, rgba(26,115,232,.55), rgba(26,115,232,0) 70%);
+  clip-path: polygon(50% 100%, 12% 0, 88% 0); }
+.gpuck { width: 48px; height: 48px; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); transition: transform .3s linear; }
 /* Google-style route choices */
 .routechoices { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); }
 .routechoice { flex: none; display: grid; justify-items: start; gap: 2px; min-width: 132px; padding: var(--s2) var(--s3); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); text-align: left; font-weight: 400; }

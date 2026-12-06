@@ -267,8 +267,8 @@ function vectorLayer(ml: MLMap, L: any, src: any) {
   });
 }
 
-/** stops / waypoints and their selection are Google's own pins instead */
-const NATIVE = new Set(['rg-stop-pts', 'rg-stop-label', 'rg-clusters', 'rg-cluster-label', 'rg-sel']);
+/** stops / waypoints, my location and the riding arrow are Google's own markers instead (googleStops.ts, googleMe.ts) */
+const NATIVE = new Set(['rg-stop-pts', 'rg-stop-label', 'rg-clusters', 'rg-cluster-label', 'rg-sel', 'rg-me', 'rg-me-beam', 'rg-puck']);
 
 // ---------------------------------------------------------------- the bridge
 export class GoogleBridge {

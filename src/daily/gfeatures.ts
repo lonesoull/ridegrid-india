@@ -213,7 +213,7 @@ export async function googleSearchBox(near: LngLat | null, onPick: (pl: { id: st
     includedRegionCodes: ['in'],
     ...(near ? { locationBias: { center: { lat: near[1], lng: near[0] }, radius: 50000 }, origin: { lat: near[1], lng: near[0] } } : {}),
   });
-  el.setAttribute('placeholder', 'Search Google Maps');
+  el.setAttribute('placeholder', 'Search here');
   el.addEventListener('gmp-select', async (ev: any) => {
     try {
       gquota.take('autocomplete');

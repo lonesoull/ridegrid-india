@@ -18,7 +18,7 @@ export const WIDGET_LABEL: Record<WidgetId, string> = {
 };
 export interface WidgetSettings { left: WidgetId[]; right: WidgetId[] }
 // a clean map like Google Maps: the phone already shows time and battery; riding numbers appear while riding
-export const DEFAULT_WIDGETS: WidgetSettings = { left: [], right: ['tripDist', 'avgSpeed', 'altitude'] };
+export const DEFAULT_WIDGETS: WidgetSettings = { left: [], right: ['tripDist', 'avgSpeed'] };
 
 export const widgets = {
   s: structuredClone(DEFAULT_WIDGETS),
@@ -26,6 +26,7 @@ export const widgets = {
   async load() {
     this.s = { ...DEFAULT_WIDGETS, ...(await getSetting('dailyWidgets', DEFAULT_WIDGETS)) };
     if (this.s.left.join() === 'clock,battery') this.s.left = []; // old default: clock and battery always on the map
+    if (this.s.right.join() === 'tripDist,avgSpeed,altitude') this.s.right = ['tripDist', 'avgSpeed']; // old default: altitude always on the map (can be added back in Widgets)
   },
   async save(s: WidgetSettings) { this.s = s; await putSetting('dailyWidgets', s); this.listeners.forEach((f) => f()); },
 };

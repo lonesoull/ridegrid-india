@@ -160,9 +160,10 @@ export function SearchTop({ onSettings }: { onSettings: () => void }) {
       {open && <div className="search-scrim" onClick={() => close()} />}
       <div className={`topbar ${open ? 'open' : ''}`}>
         <div className="searchpill">
-          <button className="iconbtn" aria-label={open ? 'Back' : 'Search'} onClick={() => (open ? close() : (input.current?.focus(), openSearch()))}>
+          {/* Google's own search box brings its own magnifier — don't show a second one */}
+          {!(googleBox && !cat && !open) && <button className="iconbtn" aria-label={open ? 'Back' : 'Search'} onClick={() => (open ? close() : (input.current?.focus(), openSearch()))}>
             <Icon name={open ? 'back' : 'search'} size={22} />
-          </button>
+          </button>}
           {googleBox && !cat ? (
             <GoogleBox onPick={(pl) => pick({ id: `g:${pl.id}`, name: pl.name, address: pl.address, p: pl.p, provider: 'google' })} onError={(m) => { searchStatus.googleError = m; setGoogleBox(false); setTimeout(() => input.current?.focus(), 50); toast(`Google search isn't allowed for your key (${m}). Enable “Places API (New)” in Google Cloud for this key — until then RideGrid's own search is used.`, 'error'); }} />
           ) : cat && !q ? (

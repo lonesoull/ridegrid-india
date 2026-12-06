@@ -179,6 +179,12 @@ export class GoogleUnderlay {
       const st = new GoogleStops(this.gmap);
       this.gl.push({ remove: () => st.destroy() });
     }).catch((e) => console.warn('google bridge', e));
+    // my location dot and riding arrow on top of Google's labels
+    void import('./googleMe').then(({ GoogleMe }) => {
+      if (!this.drive) return;
+      const me = new GoogleMe(this.gmap, ml);
+      this.gl.push({ remove: () => me.destroy() });
+    }).catch((e) => console.warn('google me', e));
     this.gl.push(this.gmap.addListener('idle', () => { copy(); ml.fire('rg-idle' as any); }));
     this.gl.push(this.gmap.addListener('dragstart', () => { cancelAnimationFrame(anim); ml.fire('dragstart'); }));
     // taps / long-presses: Google's own places open our place card; anything else goes to our layers (stops, favourites…)

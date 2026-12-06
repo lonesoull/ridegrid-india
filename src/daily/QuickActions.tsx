@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { fold } from '../ui/fold';
 import { useBack } from '../ui/back';
 import { theme } from '../ui/theme';
 import { getSetting, putSetting } from '../core/db';
@@ -43,10 +44,10 @@ export function QuickActions() {
   const [recording, setRecording] = useState<MediaRecorder | null>(null);
   const [locked, setLocked] = useState(false);
   const [stars, setStars] = useState(false);
-  const [open, setOpen] = useState(false);
-  useBack(open, () => setOpen(false));
+  // quick actions open with the map's one 'more buttons' chevron (no second button column on the map)
+  const open = fold.open, setOpen = (v: boolean) => fold.set(v);
   useBack(stars, () => setStars(false));
-  useEffect(() => { void quick.load().then(() => tick((x) => x + 1)); const f = () => tick((x) => x + 1); quick.listeners.add(f); recorder.listeners.add(f); return () => { quick.listeners.delete(f); recorder.listeners.delete(f); }; }, []);
+  useEffect(() => { void quick.load().then(() => tick((x) => x + 1)); const f = () => tick((x) => x + 1); quick.listeners.add(f); recorder.listeners.add(f); fold.listeners.add(f); return () => { quick.listeners.delete(f); recorder.listeners.delete(f); fold.listeners.delete(f); }; }, []);
 
   const run = (a: QA) => {
     switch (a) {
@@ -88,10 +89,10 @@ export function QuickActions() {
   return (
     <div className="quickacts">
       <input ref={photo} type="file" accept="image/*,video/*" capture="environment" hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) void act(null, async () => { const p = await here(); await markers.put({ kind: 'note', name: `Photo ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`, p, media: f }); toast('Photo note saved on the map'); }); }} />
-      {(open || quick.list.length <= 3 ? quick.list : quick.list.slice(0, 2)).map((a) => (
+      {/* folded: only a running recording stays visible so it can be stopped */}
+      {(open ? quick.list : quick.list.filter((a) => (a === 'rec' && recorder.on) || (a === 'audio' && recording))).map((a) => (
         <button key={a} className={`fab glass qa ${a === 'rec' && recorder.on ? 'rec-on' : ''} ${a === 'audio' && recording ? 'rec-on' : ''}`} title={QA_LABEL[a]} aria-label={QA_LABEL[a]} onClick={() => { void run(a); setOpen(false); }}><Icon name={ICON[a]} /></button>
       ))}
-      {quick.list.length > 3 && <button className="fab small" aria-label={open ? 'Fewer' : 'More quick actions'} onClick={() => setOpen(!open)}><Icon name={open ? 'chevdown' : 'chevup'} size={20} /></button>}
     </div>
   );
 }
